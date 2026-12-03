@@ -11,23 +11,25 @@ import pytest
 from ru.hse.client.Client import Client
 
 
-def _wait_port(host: str, port: int, timeout_s: float = 10.0) -> None:
-    deadline = time.monotonic() + timeout_s
+def _wait_for_server(process, log_path: Path, server_url: str) -> None:
+    deadline = time.monotonic() + 15
+    ready_message = f"Server is running on {server_url}"
     while time.monotonic() < deadline:
-        try:
-            with socket.create_connection((host, port), timeout=0.3):
-                return
-        except OSError:
-            time.sleep(0.1)
-    raise RuntimeError(f"Server did not start on {host}:{port} within {timeout_s}s")
+        if process.poll() is not None:
+            break
+        if ready_message in log_path.read_text(encoding="utf-8", errors="replace"):
+            return
+        time.sleep(0.1)
+    log = log_path.read_text(encoding="utf-8", errors="replace")
+    raise RuntimeError(f"Java server did not become ready at {server_url}\n{log}")
 
 
 class TestServerClientSystem:
-    @pytest.fixture(scope="module", autouse=True)
+    @pytest.fixture(scope="module")
     def server_for_tests(self, tmp_path_factory):
         server_url = os.getenv("SERVER_URL")
         if server_url:
-            yield "external-server"
+            yield server_url
             return
 
         project_root = Path(__file__).resolve().parents[4]
@@ -37,8 +39,12 @@ class TestServerClientSystem:
             pytest.fail("Java is required for the system tests")
         server_dir = tmp_path_factory.mktemp("java-server")
         log_path = server_dir / "server.log"
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        server_url = f"http://localhost:{port}"
         with log_path.open("w", encoding="utf-8") as log, Popen(
-            [java, "-jar", str(jar_path)],
+            [java, "-jar", str(jar_path), str(port)],
             cwd=server_dir,
             stdin=PIPE,
             stdout=log,
@@ -46,8 +52,8 @@ class TestServerClientSystem:
             text=True,
         ) as process:
             try:
-                _wait_port("127.0.0.1", 7000, timeout_s=12)
-                yield "local-server"
+                _wait_for_server(process, log_path, server_url)
+                yield server_url
             finally:
                 if process.poll() is None:
                     try:
@@ -56,8 +62,9 @@ class TestServerClientSystem:
                         process.kill()
                         process.wait()
 
-    def setup_method(self):
-        self.client = Client(os.getenv("SERVER_URL", "http://localhost:7000"), None)
+    @pytest.fixture(autouse=True)
+    def setup_client(self, server_for_tests):
+        self.client = Client(server_for_tests, None)
 
     def test_client_register_success(self):
         # arrange
