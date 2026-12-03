@@ -87,9 +87,7 @@ class AccountManager:
     ) -> OperationResponse:
         if response.code in errors:
             return response
-        if response.code == OperationResponse.SUCCEED and isinstance(
-            response.body, int
-        ):
+        if response.code == OperationResponse.SUCCEED and type(response.body) is int:
             account = Account(login)
             account.active_session = response.body
             account.init_data_storage(self.server_accounts_data)
@@ -97,12 +95,9 @@ class AccountManager:
         return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
 
     def call_register(self, login: str, password: str) -> OperationResponse:
-        response = self.server_auth_data.register(login, password)
-        if response.code == OperationResponse.SUCCEED and response.body == 0:
-            return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
         return self._session_response(
             login,
-            response,
+            self.server_auth_data.register(login, password),
             (
                 OperationResponse.CONNECTION_ERROR,
                 OperationResponse.UNDEFINED_ERROR,
@@ -124,7 +119,7 @@ class AccountManager:
 
     def call_logout(self, account: Account) -> OperationResponse:
         session = account.get_active_session()
-        if not session:
+        if session is None:
             return OperationResponse.NOT_LOGGED_RESPONSE
         response = self.server_auth_data.logout(account.get_login(), session)
         if response.code in (
