@@ -5989,13 +5989,13 @@ bandit -r src
 [main]	INFO	cli include tests: None
 [main]	INFO	cli exclude tests: None
 [main]	INFO	running on Python 3.13.7
-Run started:2026-12-03 21:05:07.862057
+Run started:2026-12-03 21:34:58.630037
 
 Test results:
 	No issues identified.
 
 Code scanned:
-	Total lines of code: 522
+	Total lines of code: 517
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 3
 
@@ -6017,25 +6017,141 @@ pytest -p no:cacheprovider --tb=short -q
 EE.....................................................................  [100%]
 =================================== ERRORS ====================================
 ____ ERROR at setup of TestServerClientSystem.test_client_register_success ____
-tests\ru\hse\client\TestServerClientSystem.py:49: in server_for_tests
-    _wait_port("127.0.0.1", 7000, timeout_s=12)
-tests\ru\hse\client\TestServerClientSystem.py:22: in _wait_port
-    raise RuntimeError(f"Server did not start on {host}:{port} within {timeout_s}s")
-E   RuntimeError: Server did not start on 127.0.0.1:7000 within 12s
+tests\ru\hse\client\TestServerClientSystem.py:55: in server_for_tests
+    _wait_for_server(process, log_path, server_url)
+tests\ru\hse\client\TestServerClientSystem.py:24: in _wait_for_server
+    raise RuntimeError(f"Java server did not become ready at {server_url}\n{log}")
+E   RuntimeError: Java server did not become ready at http://localhost:53179
+E   SLF4J(W): Class path contains multiple SLF4J providers.
+E   SLF4J(W): Found provider [ch.qos.logback.classic.spi.LogbackServiceProvider@53e25b76]
+E   SLF4J(W): Found provider [org.slf4j.simple.SimpleServiceProvider@73a8dfcc]
+E   SLF4J(W): See https://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+E   SLF4J(I): Actual provider is of type [ch.qos.logback.classic.spi.LogbackServiceProvider@53e25b76]
+E   00:34:59.799 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+E   00:35:00.140 [main] INFO  com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Driver does not support get/set network timeout for connections. (feature not supported)
+E   00:35:00.156 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.hsqldb.jdbc.JDBCConnection@c88a337
+E   00:35:00.156 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+E   �������� ������ ���������.
+E   00:35:00.283 [main] INFO  io.javalin.Javalin - Starting Javalin ...
+E   00:35:00.283 [main] INFO  org.eclipse.jetty.server.Server - jetty-11.0.25; built: 2025-03-13T00:15:57.301Z; git: a2e9fae3ad8320f2a713d4fa29bba356a99d1295; jvm 21.0.8+1-b1038.71
+E   00:35:00.319 [main] INFO  o.e.j.s.s.DefaultSessionIdManager - Session workerName=node0
+E   00:35:00.328 [main] INFO  o.e.j.server.handler.ContextHandler - Started o.e.j.s.ServletContextHandler@2e61d218{/,null,AVAILABLE}
+E   00:35:00.350 [main] ERROR io.javalin.Javalin - Failed to start Javalin
+E   00:35:00.350 [main] INFO  org.eclipse.jetty.server.Server - Stopped Server@176b3f44{STOPPING}[11.0.25,sto=0]
+E   00:35:00.350 [main] INFO  o.e.jetty.server.AbstractConnector - Stopped ServerConnector@34f22f9d{HTTP/1.1, (http/1.1)}{0.0.0.0:53179}
+E   00:35:00.350 [main] INFO  o.e.j.server.handler.ContextHandler - Stopped o.e.j.s.ServletContextHandler@2e61d218{/,null,STOPPED}
+E   Exception in thread "main" io.javalin.util.JavalinException: java.io.IOException: Unable to establish loopback connection
+E   	at io.javalin.jetty.JettyServer.start(JettyServer.kt:109)
+E   	at io.javalin.Javalin.start(Javalin.java:123)
+E   	at ru.hse.server.ApiServer.<init>(ApiServer.java:18)
+E   	at ru.hse.server.Server.start(Server.java:16)
+E   	at ru.hse.server.Server.main(Server.java:28)
+E   Caused by: java.io.IOException: Unable to establish loopback connection
+E   	at java.base/sun.nio.ch.PipeImpl$Initializer.run(PipeImpl.java:103)
+E   	at java.base/sun.nio.ch.PipeImpl$Initializer.run(PipeImpl.java:67)
+E   	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+E   	at java.base/sun.nio.ch.PipeImpl.<init>(PipeImpl.java:197)
+E   	at java.base/sun.nio.ch.WEPollSelectorImpl.<init>(WEPollSelectorImpl.java:79)
+E   	at java.base/sun.nio.ch.WEPollSelectorProvider.openSelector(WEPollSelectorProvider.java:33)
+E   	at java.base/java.nio.channels.Selector.open(Selector.java:295)
+E   	at org.eclipse.jetty.io.SelectorManager.newSelector(SelectorManager.java:272)
+E   	at org.eclipse.jetty.io.ManagedSelector.doStart(ManagedSelector.java:112)
+E   	at org.eclipse.jetty.util.component.AbstractLifeCycle.start(AbstractLifeCycle.java:93)
+E   	at org.eclipse.jetty.util.component.ContainerLifeCycle.start(ContainerLifeCycle.java:171)
+E   	at org.eclipse.jetty.util.component.ContainerLifeCycle.doStart(ContainerLifeCycle.java:121)
+E   	at org.eclipse.jetty.io.SelectorManager.doStart(SelectorManager.java:256)
+E   	at org.eclipse.jetty.util.component.AbstractLifeCycle.start(AbstractLifeCycle.java:93)
+E   	at org.eclipse.jetty.util.component.ContainerLifeCycle.start(ContainerLifeCycle.java:171)
+E   	at org.eclipse.jetty.util.component.ContainerLifeCycle.doStart(ContainerLifeCycle.java:114)
+E   	at org.eclipse.jetty.server.AbstractConnector.doStart(AbstractConnector.java:367)
+E   	at org.eclipse.jetty.server.AbstractNetworkConnector.doStart(AbstractNetworkConnector.java:75)
+E   	at org.eclipse.jetty.server.ServerConnector.doStart(ServerConnector.java:228)
+E   	at org.eclipse.jetty.util.component.AbstractLifeCycle.start(AbstractLifeCycle.java:93)
+E   	at org.eclipse.jetty.server.Server.doStart(Server.java:428)
+E   	at org.eclipse.jetty.util.component.AbstractLifeCycle.start(AbstractLifeCycle.java:93)
+E   	at io.javalin.jetty.JettyServer.start(JettyServer.kt:97)
+E   	... 4 more
+E   Caused by: java.net.SocketException: Permission denied: connect
+E   	at java.base/sun.nio.ch.Net.connect0(Native Method)
+E   	at java.base/sun.nio.ch.Net.connect(Net.java:589)
+E   	at java.base/sun.nio.ch.Net.connect(Net.java:596)
+E   	at java.base/sun.nio.ch.SocketChannelImpl.connect(SocketChannelImpl.java:880)
+E   	at java.base/java.nio.channels.SocketChannel.open(SocketChannel.java:285)
+E   	at java.base/sun.nio.ch.PipeImpl$Initializer$LoopbackConnector.run(PipeImpl.java:132)
+E   	at java.base/sun.nio.ch.PipeImpl$Initializer.run(PipeImpl.java:85)
+E   	... 26 more
 _____ ERROR at setup of TestServerClientSystem.test_client_login_success ______
-tests\ru\hse\client\TestServerClientSystem.py:49: in server_for_tests
-    _wait_port("127.0.0.1", 7000, timeout_s=12)
-tests\ru\hse\client\TestServerClientSystem.py:22: in _wait_port
-    raise RuntimeError(f"Server did not start on {host}:{port} within {timeout_s}s")
-E   RuntimeError: Server did not start on 127.0.0.1:7000 within 12s
+tests\ru\hse\client\TestServerClientSystem.py:55: in server_for_tests
+    _wait_for_server(process, log_path, server_url)
+tests\ru\hse\client\TestServerClientSystem.py:24: in _wait_for_server
+    raise RuntimeError(f"Java server did not become ready at {server_url}\n{log}")
+E   RuntimeError: Java server did not become ready at http://localhost:53179
+E   SLF4J(W): Class path contains multiple SLF4J providers.
+E   SLF4J(W): Found provider [ch.qos.logback.classic.spi.LogbackServiceProvider@53e25b76]
+E   SLF4J(W): Found provider [org.slf4j.simple.SimpleServiceProvider@73a8dfcc]
+E   SLF4J(W): See https://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+E   SLF4J(I): Actual provider is of type [ch.qos.logback.classic.spi.LogbackServiceProvider@53e25b76]
+E   00:34:59.799 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+E   00:35:00.140 [main] INFO  com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Driver does not support get/set network timeout for connections. (feature not supported)
+E   00:35:00.156 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.hsqldb.jdbc.JDBCConnection@c88a337
+E   00:35:00.156 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+E   �������� ������ ���������.
+E   00:35:00.283 [main] INFO  io.javalin.Javalin - Starting Javalin ...
+E   00:35:00.283 [main] INFO  org.eclipse.jetty.server.Server - jetty-11.0.25; built: 2025-03-13T00:15:57.301Z; git: a2e9fae3ad8320f2a713d4fa29bba356a99d1295; jvm 21.0.8+1-b1038.71
+E   00:35:00.319 [main] INFO  o.e.j.s.s.DefaultSessionIdManager - Session workerName=node0
+E   00:35:00.328 [main] INFO  o.e.j.server.handler.ContextHandler - Started o.e.j.s.ServletContextHandler@2e61d218{/,null,AVAILABLE}
+E   00:35:00.350 [main] ERROR io.javalin.Javalin - Failed to start Javalin
+E   00:35:00.350 [main] INFO  org.eclipse.jetty.server.Server - Stopped Server@176b3f44{STOPPING}[11.0.25,sto=0]
+E   00:35:00.350 [main] INFO  o.e.jetty.server.AbstractConnector - Stopped ServerConnector@34f22f9d{HTTP/1.1, (http/1.1)}{0.0.0.0:53179}
+E   00:35:00.350 [main] INFO  o.e.j.server.handler.ContextHandler - Stopped o.e.j.s.ServletContextHandler@2e61d218{/,null,STOPPED}
+E   Exception in thread "main" io.javalin.util.JavalinException: java.io.IOException: Unable to establish loopback connection
+E   	at io.javalin.jetty.JettyServer.start(JettyServer.kt:109)
+E   	at io.javalin.Javalin.start(Javalin.java:123)
+E   	at ru.hse.server.ApiServer.<init>(ApiServer.java:18)
+E   	at ru.hse.server.Server.start(Server.java:16)
+E   	at ru.hse.server.Server.main(Server.java:28)
+E   Caused by: java.io.IOException: Unable to establish loopback connection
+E   	at java.base/sun.nio.ch.PipeImpl$Initializer.run(PipeImpl.java:103)
+E   	at java.base/sun.nio.ch.PipeImpl$Initializer.run(PipeImpl.java:67)
+E   	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+E   	at java.base/sun.nio.ch.PipeImpl.<init>(PipeImpl.java:197)
+E   	at java.base/sun.nio.ch.WEPollSelectorImpl.<init>(WEPollSelectorImpl.java:79)
+E   	at java.base/sun.nio.ch.WEPollSelectorProvider.openSelector(WEPollSelectorProvider.java:33)
+E   	at java.base/java.nio.channels.Selector.open(Selector.java:295)
+E   	at org.eclipse.jetty.io.SelectorManager.newSelector(SelectorManager.java:272)
+E   	at org.eclipse.jetty.io.ManagedSelector.doStart(ManagedSelector.java:112)
+E   	at org.eclipse.jetty.util.component.AbstractLifeCycle.start(AbstractLifeCycle.java:93)
+E   	at org.eclipse.jetty.util.component.ContainerLifeCycle.start(ContainerLifeCycle.java:171)
+E   	at org.eclipse.jetty.util.component.ContainerLifeCycle.doStart(ContainerLifeCycle.java:121)
+E   	at org.eclipse.jetty.io.SelectorManager.doStart(SelectorManager.java:256)
+E   	at org.eclipse.jetty.util.component.AbstractLifeCycle.start(AbstractLifeCycle.java:93)
+E   	at org.eclipse.jetty.util.component.ContainerLifeCycle.start(ContainerLifeCycle.java:171)
+E   	at org.eclipse.jetty.util.component.ContainerLifeCycle.doStart(ContainerLifeCycle.java:114)
+E   	at org.eclipse.jetty.server.AbstractConnector.doStart(AbstractConnector.java:367)
+E   	at org.eclipse.jetty.server.AbstractNetworkConnector.doStart(AbstractNetworkConnector.java:75)
+E   	at org.eclipse.jetty.server.ServerConnector.doStart(ServerConnector.java:228)
+E   	at org.eclipse.jetty.util.component.AbstractLifeCycle.start(AbstractLifeCycle.java:93)
+E   	at org.eclipse.jetty.server.Server.doStart(Server.java:428)
+E   	at org.eclipse.jetty.util.component.AbstractLifeCycle.start(AbstractLifeCycle.java:93)
+E   	at io.javalin.jetty.JettyServer.start(JettyServer.kt:97)
+E   	... 4 more
+E   Caused by: java.net.SocketException: Permission denied: connect
+E   	at java.base/sun.nio.ch.Net.connect0(Native Method)
+E   	at java.base/sun.nio.ch.Net.connect(Net.java:589)
+E   	at java.base/sun.nio.ch.Net.connect(Net.java:596)
+E   	at java.base/sun.nio.ch.SocketChannelImpl.connect(SocketChannelImpl.java:880)
+E   	at java.base/java.nio.channels.SocketChannel.open(SocketChannel.java:285)
+E   	at java.base/sun.nio.ch.PipeImpl$Initializer$LoopbackConnector.run(PipeImpl.java:132)
+E   	at java.base/sun.nio.ch.PipeImpl$Initializer.run(PipeImpl.java:85)
+E   	... 26 more
 =========================== short test summary info ===========================
 ERROR tests/ru/hse/client/TestServerClientSystem.py::TestServerClientSystem::test_client_register_success
 ERROR tests/ru/hse/client/TestServerClientSystem.py::TestServerClientSystem::test_client_login_success
-69 passed, 2 errors in 16.25s
+69 passed, 2 errors in 6.80s
 
 vulture tests
 Код завершения 3
-tests\ru\hse\client\TestServerClientSystem.py:26: unused method 'server_for_tests' (60% confidence)
+tests\ru\hse\client\TestServerClientSystem.py:65: unused method 'setup_client' (60% confidence)
 tests\ru\hse\client\TestServerlessAccountManagerAuth.py:23: unused attribute 'return_value' (60% confidence)
 tests\ru\hse\client\TestServerlessAccountManagerAuth.py:46: unused attribute 'return_value' (60% confidence)
 tests\ru\hse\client\TestServerlessAccountManagerAuth.py:90: unused attribute 'return_value' (60% confidence)
@@ -6127,7 +6243,7 @@ bandit -r tests
 [main]	INFO	cli include tests: None
 [main]	INFO	cli exclude tests: None
 [main]	INFO	running on Python 3.13.7
-Run started:2026-12-03 21:05:30.632326
+Run started:2026-12-03 21:35:06.874094
 
 Test results:
 >> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
@@ -6144,57 +6260,76 @@ Test results:
    Severity: Low   Confidence: High
    CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
    More Info: https://bandit.readthedocs.io/en/1.8.6/plugins/b603_subprocess_without_shell_equals_true.html
-   Location: tests\ru\hse\client\TestServerClientSystem.py:40:58
-39	        log_path = server_dir / "server.log"
-40	        with log_path.open("w", encoding="utf-8") as log, Popen(
-41	            [java, "-jar", str(jar_path)],
-42	            cwd=server_dir,
-43	            stdin=PIPE,
-44	            stdout=log,
-45	            stderr=STDOUT,
-46	            text=True,
-47	        ) as process:
-48	            try:
+   Location: tests\ru\hse\client\TestServerClientSystem.py:46:58
+45	        server_url = f"http://localhost:{port}"
+46	        with log_path.open("w", encoding="utf-8") as log, Popen(
+47	            [java, "-jar", str(jar_path), str(port)],
+48	            cwd=server_dir,
+49	            stdin=PIPE,
+50	            stdout=log,
+51	            stderr=STDOUT,
+52	            text=True,
+53	        ) as process:
+54	            try:
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
    Severity: Low   Confidence: High
    CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
    More Info: https://bandit.readthedocs.io/en/1.8.6/plugins/b101_assert_used.html
-   Location: tests\ru\hse\client\TestServerClientSystem.py:70:8
-69	        # assert
-70	        assert account is not None
-71	        assert account.active_session
+   Location: tests\ru\hse\client\TestServerClientSystem.py:77:8
+76	        # assert
+77	        assert account is not None
+78	        assert account.active_session is not None
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
    Severity: Low   Confidence: High
    CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
    More Info: https://bandit.readthedocs.io/en/1.8.6/plugins/b101_assert_used.html
-   Location: tests\ru\hse\client\TestServerClientSystem.py:71:8
-70	        assert account is not None
-71	        assert account.active_session
-72	
+   Location: tests\ru\hse\client\TestServerClientSystem.py:78:8
+77	        assert account is not None
+78	        assert account.active_session is not None
+79	        assert self.client.logout(account)
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
    Severity: Low   Confidence: High
    CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
    More Info: https://bandit.readthedocs.io/en/1.8.6/plugins/b101_assert_used.html
-   Location: tests\ru\hse\client\TestServerClientSystem.py:85:8
-84	        # assert
-85	        assert account is not None
-86	        assert account.active_session
+   Location: tests\ru\hse\client\TestServerClientSystem.py:79:8
+78	        assert account.active_session is not None
+79	        assert self.client.logout(account)
+80	
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
    Severity: Low   Confidence: High
    CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
    More Info: https://bandit.readthedocs.io/en/1.8.6/plugins/b101_assert_used.html
-   Location: tests\ru\hse\client\TestServerClientSystem.py:86:8
-85	        assert account is not None
-86	        assert account.active_session
-87	
+   Location: tests\ru\hse\client\TestServerClientSystem.py:91:8
+90	        # assert
+91	        assert account is not None
+92	        assert account.active_session is not None
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.8.6/plugins/b101_assert_used.html
+   Location: tests\ru\hse\client\TestServerClientSystem.py:92:8
+91	        assert account is not None
+92	        assert account.active_session is not None
+93	        assert self.client.logout(account)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.8.6/plugins/b101_assert_used.html
+   Location: tests\ru\hse\client\TestServerClientSystem.py:93:8
+92	        assert account.active_session is not None
+93	        assert self.client.logout(account)
 
 --------------------------------------------------
 >> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'somePassword'
@@ -8145,19 +8280,19 @@ Test results:
 --------------------------------------------------
 
 Code scanned:
-	Total lines of code: 1292
+	Total lines of code: 1299
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
 
 Run metrics:
 	Total issues (by severity):
 		Undefined: 0
-		Low: 176
+		Low: 178
 		Medium: 0
 		High: 0
 	Total issues (by confidence):
 		Undefined: 0
 		Low: 0
 		Medium: 32
-		High: 144
+		High: 146
 Files skipped (0):
