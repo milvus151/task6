@@ -1,0 +1,64 @@
+name: Static analysis and tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt -r requirements-analysis.txt
+      - name: Run checks in order
+        shell: bash
+        run: |
+          set -euo pipefail
+          report=static-analysis.md
+          log="$RUNNER_TEMP/static-analysis.log"
+          printf '# Static analysis and tests\n\nCommit `%s`\n' "$GITHUB_SHA" > "$report"
+
+          check() {
+            local title=$1 status
+            shift
+            printf '::group::%s\n' "$title"
+            if "$@" > "$log" 2>&1; then
+              status=0
+            else
+              status=$?
+            fi
+            cat "$log"
+            printf '::endgroup::\n'
+            {
+              printf '\n## %s\n\nCommand `%s`\n\nExit code `%s`\n\n~~~~text\n' "$title" "$*" "$status"
+              cat "$log"
+              printf '\n~~~~\n'
+            } >> "$report"
+            return "$status"
+          }
+
+          check Black python -m black --check --diff .
+          check Flake8 python -m flake8 --extend-ignore=CCR001 src
+          check 'Cognitive complexity' python -m flake8 --select=CCR001 --max-cognitive-complexity=7 src
+          check Pyrefly pyrefly check --config pyrefly.toml
+          check Vulture python -m vulture src vulture_whitelist.py
+          check Bandit python -m bandit -r src
+          check pytest python -m pytest -q
+      - name: Publish report in the run summary
+        if: ${{ !cancelled() && hashFiles('static-analysis.md') != '' }}
+        run: cat static-analysis.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-report
+          path: static-analysis.md
+          if-no-files-found: error
