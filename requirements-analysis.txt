@@ -1,0 +1,8 @@
+black==25.1.0
+pathspec==0.12.1
+flake8==7.3.0
+flake8-cognitive-complexity==0.1.0
+pyrefly==1.5.2
+types-requests==2.32.4.20260324
+vulture==2.14
+bandit==1.8.6
