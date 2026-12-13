@@ -23,7 +23,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          report=static-analysis.md
+          mkdir -p reports
+          report=reports/static-analysis.md
           log="$RUNNER_TEMP/static-analysis.log"
           printf '# Static analysis and tests\n\nCommit `%s`\n' "$GITHUB_SHA" > "$report"
 
@@ -54,11 +55,38 @@ jobs:
           check Bandit python -m bandit -r src
           check pytest python -m pytest -q
       - name: Publish report in the run summary
-        if: ${{ !cancelled() && hashFiles('static-analysis.md') != '' }}
-        run: cat static-analysis.md >> "$GITHUB_STEP_SUMMARY"
+        if: ${{ !cancelled() && hashFiles('reports/static-analysis.md') != '' }}
+        run: cat reports/static-analysis.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload report
         uses: actions/upload-artifact@v4
         with:
           name: static-analysis-report
-          path: static-analysis.md
+          path: reports/static-analysis.md
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/submission-')
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: static-analysis-report
+          path: reports
+      - name: Package the project and the report from this run
+        run: |
+          test -s reports/static-analysis.md
+          git ls-files | zip -q task6.zip -@
+          zip -q task6.zip reports/static-analysis.md
+      - name: Publish the submission archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" task6.zip --verify-tag --latest \
+            --title "ДЗ 6. Статический анализ и CI" \
+            --notes "В task6.zip лежат проект, тесты и все три файла отчёта в папке reports. [Запуск проверок]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
